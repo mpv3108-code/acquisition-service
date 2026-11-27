@@ -7,7 +7,6 @@ const sampleService = require(
 );
 
 function health(req, res) {
-
     res.status(200).json({
         status: 'ok',
         service: 'acquisition-service'
@@ -15,14 +14,12 @@ function health(req, res) {
 }
 
 async function createSample(req, res) {
-
     try {
+        // Obtener y preparar la muestra desde KUNNA
+        const sampleData = await kunnaService.acquireSample();
 
-        // Obtener las features
-        const features = await kunnaService.getFeatures();
-
-        // Almacenar la muestra
-        const sample = await sampleService.saveSample(features);
+        // Almacenar la muestra en MongoDB
+        const sample = await sampleService.saveSample(sampleData);
 
         // Construir la respuesta según el contrato
         res.status(201).json({
@@ -31,9 +28,7 @@ async function createSample(req, res) {
             featureCount: sample.featureCount,
             createdAt: sample.createdAt
         });
-
     } catch (error) {
-
         if (error.code === 'NOT_IMPLEMENTED') {
             return res.status(501).json({
                 message: error.message
